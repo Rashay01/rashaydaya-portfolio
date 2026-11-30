@@ -1,8 +1,6 @@
 'use client'
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { SheetProvider, editable as e } from '@theatre/r3f'
-import { getProject } from '@theatre/core'
 import { useEffect, useMemo, useRef } from 'react'
 import type React from 'react'
 import * as THREE from 'three'
@@ -15,27 +13,6 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js'
 import { createCloudTexture, makeNoiseTexture, makeGlowTexture } from './monolith-textures'
-import monolithState from './monolith.theatre-project-state.json'
-
-// ponytail: dev-only studio, dynamic import keeps it out of prod bundle.
-// Disabled under Playwright (NEXT_PUBLIC_DISABLE_THEATRE_STUDIO): its
-// full-page #theatrejs-studio-root overlay intercepts pointer events and
-// breaks unrelated e2e specs.
-if (
-  typeof window !== 'undefined' &&
-  process.env.NODE_ENV === 'development' &&
-  process.env.NEXT_PUBLIC_DISABLE_THEATRE_STUDIO !== 'true'
-) {
-  import('@theatre/studio').then(s => s.default.initialize())
-}
-
-// Module-scope Theatre project: runs at import, so this module must only ever
-// be loaded client-side (consumers use next/dynamic with ssr: false).
-// State is loaded from disk (not localStorage) so keyframes authored in the
-// studio ship to production; monolith.theatre-project-state.json is currently
-// an empty placeholder, author the sequence in studio and re-export to fill it in.
-const project = getProject('Monolith', { state: monolithState })
-const sheet = project.sheet('Hero')
 
 const ALPHA_FIX = {
   uniforms: { tDiffuse: { value: null } },
@@ -66,7 +43,6 @@ function SceneContent({ scrollRef }: { scrollRef?: React.RefObject<number> }) {
   const glowPlaneRef = useRef<THREE.Mesh>(null)
   const keyLightRef = useRef<THREE.RectAreaLight>(null)
   const rightRimRef = useRef<THREE.RectAreaLight>(null)
-  const entranceDoneRef = useRef(false)
   const lastFrameRef = useRef(0)
   const tRef = useRef(0)
   const isPausedRef = useRef(false)
@@ -177,19 +153,6 @@ function SceneContent({ scrollRef }: { scrollRef?: React.RefObject<number> }) {
     }
   }, [gl, scene, camera, size])
 
-  // Theatre.js entrance; sets entranceDoneRef so scroll doesn't fight the playback.
-  // Reduced motion skips the entrance and pins the final entrance pose instead.
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      sheet.sequence.position = 1.2
-      entranceDoneRef.current = false
-      return
-    }
-    sheet.sequence.play({ range: [0, 1.2] }).then(() => {
-      entranceDoneRef.current = true
-    })
-  }, [])
-
   useEffect(() => {
     const canvas = gl.domElement
     const vio = new IntersectionObserver(
@@ -223,11 +186,6 @@ function SceneContent({ scrollRef }: { scrollRef?: React.RefObject<number> }) {
     const sp = scrollRef?.current ?? 0
     const f = Math.sin(t * 0.62) * 0.07
 
-    // Advance Theatre sequence driven by scroll (after entrance completes)
-    if (entranceDoneRef.current) {
-      sheet.sequence.position = 1.2 + sp * 2
-    }
-
     // ponytail: lerp camera Z so pull-back feels physical rather than instant
     camera.position.z += (6.8 + sp * 1.8 - camera.position.z) * 0.05
 
@@ -250,9 +208,7 @@ function SceneContent({ scrollRef }: { scrollRef?: React.RefObject<number> }) {
 
   return (
     <>
-      {/* e.group makes this editable in Theatre studio */}
-      <e.group
-        theatreKey="SlabGroup"
+      <group
         ref={slabGroupRef}
         rotation-y={-0.11}
         rotation-x={-0.015}
@@ -276,7 +232,7 @@ function SceneContent({ scrollRef }: { scrollRef?: React.RefObject<number> }) {
         <mesh material={edgeMat} position={[0, -2.28 / 2 + 0.105, FRONT_Z]}>
           <boxGeometry args={[0.85 - 0.13, 0.035, 0.020]} />
         </mesh>
-      </e.group>
+      </group>
 
       <mesh
         ref={glowPlaneRef}
@@ -309,9 +265,7 @@ export default function MonolithScene({ scrollRef }: Props = {}) {
         dpr={[1, 2]}
         style={{ background: 'transparent', display: 'block', width: '100%', height: '100%' }}
       >
-        <SheetProvider sheet={sheet}>
-          <SceneContent scrollRef={scrollRef} />
-        </SheetProvider>
+        <SceneContent scrollRef={scrollRef} />
       </Canvas>
     </div>
   )
