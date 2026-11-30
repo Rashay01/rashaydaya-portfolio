@@ -1,3 +1,7 @@
+## [2.5.0] - 2026-11-30
+
+- minor: Upgrade to React 19, remove Theatre.js, fix stale relative-time hydration ([#49](https://github.com/Rashay01/rashaydaya-portfolio/pull/49))
+
 ## [2.4.0] - 2026-11-30
 
 - minor: House of Chai link SEO, inline links in notes, and an accessibility pass ([#48](https://github.com/Rashay01/rashaydaya-portfolio/pull/48))
