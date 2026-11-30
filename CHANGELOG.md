@@ -1,3 +1,7 @@
+## [2.4.0] - 2026-11-30
+
+- minor: House of Chai link SEO, inline links in notes, and an accessibility pass ([#48](https://github.com/Rashay01/rashaydaya-portfolio/pull/48))
+
 ## [2.3.2] - 2026-09-26
 
 - patch: chore: stop tracking stu/ planning notes ([#40](https://github.com/Rashay01/rashaydaya-portfolio/pull/40))
