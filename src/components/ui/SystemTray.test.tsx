@@ -17,12 +17,13 @@ describe('SystemTray', () => {
     expect(screen.getByText(/\d{2}:\d{2}/)).toBeInTheDocument()
   })
 
-  it('renders the DEPLOYED label when lastDeploy is given', () => {
-    render(<SystemTray lastDeploy="2h ago" />)
-    expect(screen.getByText('DEPLOYED 2h ago')).toBeInTheDocument()
+  it('renders the DEPLOYED label as a relative time when lastDeployAt is given', () => {
+    render(<SystemTray lastDeployAt="2026-07-05T10:00:00Z" />)
+    expect(screen.getByText(/DEPLOYED/)).toHaveTextContent('DEPLOYED 2h ago')
+    expect(screen.getByText('2h ago')).toHaveAttribute('datetime', '2026-07-05T10:00:00Z')
   })
 
-  it('omits the DEPLOYED label when lastDeploy is not given', () => {
+  it('omits the DEPLOYED label when lastDeployAt is not given', () => {
     render(<SystemTray />)
     expect(screen.queryByText(/DEPLOYED/)).not.toBeInTheDocument()
   })

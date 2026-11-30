@@ -7,7 +7,7 @@ import { skillCategories } from '@/lib/data/skills'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { SkillCell } from '@/components/ui/SkillCell'
 import type { PipelineRun } from '@/lib/data/live-pipeline'
-import { formatRelativeTime } from '@/lib/format-relative-time'
+import { RelativeTime } from '@/components/ui/RelativeTime'
 import { usePrefersReducedMotion } from '@/lib/hooks/usePrefersReducedMotion'
 
 const SPAN_CLASSES = {
@@ -56,7 +56,7 @@ export function CapabilityMatrix({ livePipeline = null }: { livePipeline?: Pipel
           const stat = isCicd && livePipeline
             ? {
                 value: livePipeline.conclusion === 'success' ? 'PASSING' : 'CHECK',
-                label: `LATEST PIPELINE, ${formatRelativeTime(livePipeline.updatedAt)}`,
+                label: <>LATEST PIPELINE, <RelativeTime iso={livePipeline.updatedAt} /></>,
               }
             : category.stat
 

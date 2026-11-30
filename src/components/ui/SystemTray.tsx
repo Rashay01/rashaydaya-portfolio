@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { RelativeTime } from './RelativeTime'
 
-export function SystemTray({ lastDeploy }: { lastDeploy?: string }) {
+export function SystemTray({ lastDeployAt }: { lastDeployAt?: string }) {
   const [now, setNow] = useState(() => new Date())
 
   useEffect(() => {
@@ -24,7 +25,7 @@ export function SystemTray({ lastDeploy }: { lastDeploy?: string }) {
         aria-hidden="true"
       />
       <span suppressHydrationWarning>CAPE TOWN {time}</span>
-      {lastDeploy && <span>DEPLOYED {lastDeploy}</span>}
+      {lastDeployAt && <span>DEPLOYED <RelativeTime iso={lastDeployAt} /></span>}
     </div>
   )
 }

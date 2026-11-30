@@ -7,7 +7,6 @@ import { SystemTray } from '@/components/ui/SystemTray'
 import { useContact } from '@/context/ContactContext'
 import { EASE_OUT_EXPO } from '@/lib/motion'
 import type { PipelineRun } from '@/lib/data/live-pipeline'
-import { formatRelativeTime } from '@/lib/format-relative-time'
 import { usePrefersReducedMotion } from '@/lib/hooks/usePrefersReducedMotion'
 
 const socialLinks = [
@@ -21,7 +20,6 @@ export function SignatureFooter({ livePipeline }: { livePipeline?: PipelineRun |
   const inView = useInView(ref, { once: true, margin: '-100px' })
   const prefersReducedMotion = usePrefersReducedMotion()
   const { openContact } = useContact()
-  const lastDeploy = livePipeline ? formatRelativeTime(livePipeline.updatedAt) : undefined
 
 
   const fadeUp = (delay: number) => ({
@@ -99,7 +97,7 @@ export function SignatureFooter({ livePipeline }: { livePipeline?: PipelineRun |
           RASHAY
         </a>
 
-        <SystemTray lastDeploy={lastDeploy} />
+        <SystemTray lastDeployAt={livePipeline?.updatedAt} />
 
         <nav aria-label="Social links">
           <ul className="flex items-center gap-2 sm:gap-4" role="list">
